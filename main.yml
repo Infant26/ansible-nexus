@@ -1,0 +1,15 @@
+- name: Deploy Nexus Repository Manager
+  hosts: nexus_servers
+  become: yes
+  vars_files:
+    - group_vars/all.yml
+
+  tasks:
+    - name: Include Nexus database configuration tasks
+      import_playbook: playbooks/nexus_db.yml
+
+    - name: Include Nexus installation tasks
+      import_playbook: playbooks/nexus_install.yml
+
+    - name: Include Nexus configuration tasks
+      import_playbook: playbooks/nexus_config.yml

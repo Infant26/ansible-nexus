@@ -1,0 +1,48 @@
+- name: Install Nexus Repository Manager
+  hosts: nexus_servers
+  become: yes
+  vars_files:
+    - ../group_vars/all.yml
+
+  tasks:
+    - name: Ensure nexus user exists
+      user:
+        name: "{{ nexus_user }}"
+        group: "{{ nexus_group }}"
+        comment: "Nexus service account"
+        create_home: no
+        shell: /sbin/nologin
+
+    - name: Ensure install directory exists
+      file:
+        path: "{{ nexus_install_dir }}"
+        state: directory
+        owner: "{{ nexus_user }}"
+        group: "{{ nexus_group }}"
+        mode: '0755'
+
+    - name: Install Java runtime
+      package:
+        name: "{{ nexus_java_package }}"
+        state: present
+
+    - name: Download Nexus archive
+      get_url:
+        url: "{{ nexus_download_url }}"
+        dest: "/tmp/nexus-{{ nexus_version }}-unix.tar.gz"
+        checksum: "{{ nexus_download_checksum }}"
+        mode: '0644'
+
+    - name: Extract Nexus archive
+      unarchive:
+        src: "/tmp/nexus-{{ nexus_version }}-unix.tar.gz"
+        dest: "{{ nexus_install_dir }}"
+        remote_src: yes
+        creates: "{{ nexus_install_dir }}/nexus-{{ nexus_version }}"
+
+    - name: Ensure nexus user owns installation directory
+      file:
+        path: "{{ nexus_install_dir }}"
+        recurse: yes
+        owner: "{{ nexus_user }}"
+        group: "{{ nexus_group }}"

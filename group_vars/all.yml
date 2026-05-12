@@ -1,0 +1,14 @@
+nexus_user: nexus
+nexus_group: nexus
+nexus_version: '3.57.0-01'
+nexus_install_dir: /opt/nexus
+nexus_data_dir: /opt/sonatype-work
+nexus_download_url: "https://download.sonatype.com/nexus/3/nexus-{{ nexus_version }}-unix.tar.gz"
+nexus_download_checksum: "sha256:REPLACE_WITH_VALID_CHECKSUM"
+nexus_java_package: openjdk-17-jre-headless
+
+nexus_db_type: postgresql
+nexus_db_host: db.example.com
+nexus_db_name: nexusdb
+nexus_db_user: nexus_user
+nexus_db_password: change_me

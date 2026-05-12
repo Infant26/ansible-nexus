@@ -1,0 +1,41 @@
+- name: Configure Nexus Repository Manager
+  hosts: nexus_servers
+  become: yes
+  vars_files:
+    - ../group_vars/all.yml
+
+  tasks:
+    - name: Ensure Nexus data directory exists
+      file:
+        path: "{{ nexus_data_dir }}"
+        state: directory
+        owner: "{{ nexus_user }}"
+        group: "{{ nexus_group }}"
+        mode: '0755'
+
+    - name: Deploy Nexus systemd service
+      template:
+        src: nexus.service.j2
+        dest: /etc/systemd/system/nexus.service
+        owner: root
+        group: root
+        mode: '0644'
+
+    - name: Deploy Nexus properties configuration
+      template:
+        src: nexus.properties.j2
+        dest: "{{ nexus_install_dir }}/nexus-{{ nexus_version }}/etc/nexus.properties"
+        owner: "{{ nexus_user }}"
+        group: "{{ nexus_group }}"
+        mode: '0644'
+
+    - name: Reload systemd daemon
+      systemd:
+        daemon_reload: yes
+
+    - name: Enable and start Nexus service
+      systemd:
+        name: nexus
+        enabled: yes
+        state: started
+        daemon_reload: yes

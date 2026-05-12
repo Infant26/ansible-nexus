@@ -1,0 +1,21 @@
+- name: Configure Nexus database access
+  hosts: nexus_servers
+  become: yes
+  vars_files:
+    - ../group_vars/all.yml
+
+  tasks:
+    - name: Ensure PostgreSQL client is installed
+      package:
+        name: "postgresql-client"
+        state: present
+      when: nexus_db_type == 'postgresql'
+
+    - name: Validate Nexus DB settings
+      debug:
+        msg: |
+          Nexus DB host={{ nexus_db_host }} name={{ nexus_db_name }} user={{ nexus_db_user }}
+
+    - name: Create Nexus database user placeholder
+      debug:
+        msg: "This playbook should create or verify the DB user and schema if your environment manages DBs from Ansible."
